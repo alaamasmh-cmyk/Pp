@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مبادرة خيرها | تجربة 3D تفاعلية</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --main: #2e7d6f;
+            --main-light: #4caf94;
+            --accent: #ffd700;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: #0b1a18;
+            color: white;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1e3d39 0%, #0b1a18 100%);
+        }
+
+        /* اللوجو الواقعي */
+        .logo-container {
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+        .real-logo {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--main-light), var(--main));
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3), inset 0 0 20px rgba(255,255,255,0.5);
+            animation: float 4s ease-in-out infinite, morph 8s ease-in-out infinite;
+            border: 2px solid var(--glass-border);
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        @keyframes morph {
+            0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+            50% { border-radius: 50% 50% 20% 80% / 25% 80% 20% 75%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* الهيدر */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: clamp(2.5rem, 8vw, 4.5rem);
+            font-weight: 900;
+            background: linear-gradient(to bottom, #fff, #a2d2c8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        /* تأثير البطاقات الزجاجية */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 40px;
+            margin: 20px 0;
+            transition: 0.5s;
+            transform-style: preserve-3d;
+        }
+
+        .glass-card:hover {
+            border-color: var(--main-light);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 40px 0;
+        }
+
+        .service-box {
+            background: rgba(255,255,255,0.05);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .service-box:hover {
+            background: var(--main);
+            transform: translateY(-10px) translateZ(20px);
+            border-color: var(--main-light);
+        }
+
+        .service-box i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--main-light);
+        }
+
+        /* الأزرار */
+        .btn-3d {
+            padding: 18px 50px;
+            background: var(--main-light);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(76, 175, 148, 0.3);
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .btn-3d:hover {
+            transform: scale(1.05) translateY(-5px);
+            box-shadow: 0 15px 30px rgba(76, 175, 148, 0.5);
+            background: white;
+            color: var(--main);
+        }
+
+        /* قسم التواصل */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .contact-item {
+            background: rgba(255,255,255,0.08);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border-right: 4px solid var(--main-light);
+        }
+
+        .social-links {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border-radius: 15px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .whatsapp { background: #25D366; }
+        .instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2397, #ad38e7); }
+
+        section {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 100px 20px;
+        }
+
+        footer {
+            padding: 50px;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <header>
+        <div class="logo-container">
+            <div class="real-logo">خ</div>
+        </div>
+        <h1>مبادرة خيرها</h1>
+        <p style="font-size: 1.5rem; opacity: 0.8; margin-bottom: 30px;">نزرع أثراً.. نحصد خيراً</p>
+        <a href="#about" class="btn-3d">اكتشف عالمنا</a>
+    </header>
+
+    <section id="about">
+        <div class="glass-card" data-tilt>
+            <h2 style="color: var(--main-light); margin-bottom: 15px;">✨ من نحن</h2>
+            <p style="font-size: 1.2rem;">
+                مبادرة شبابية مجتمعية غير ربحية، تأسست في عام 2025. نحن نؤمن بأن في كل شاب طاقة كامنة يمكنها تغيير العالم، مهمتنا هي توجيه هذه الطاقات نحو العمل الإنساني المبتكر والأثر المستدام.
+            </p>
+        </div>
+
+        <h2 style="text-align: center; margin-top: 60px; font-size: 2.5rem;">ماذا نقدم؟</h2>
+        <div class="grid">
+            <div class="service-box" data-tilt>
+                <i class="fas fa-globe-americas"></i>
+                <h3>تنظيم المبادرات</h3>
+            </div>
+            <div class="service-box" data-tilt>
+                <i class="fas fa-graduation-cap"></i>
+                <h3>تمكين الشباب</h3>
+            </div>
+            <div class="service-box" data-tilt>
+                <i class="fas fa-handshake"></i>
+                <h3>شراكات مجتمعية</h3>
+            </div>
+            <div class="service-box" data-tilt>
+                <i class="fas fa-lightbulb"></i>
+                <h3>الابتكار الاجتماعي</h3>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="glass-card" style="background: rgba(46, 125, 111, 0.15);">
+            <h2 style="text-align:center; margin-bottom: 40px;">📞 تواصل مع القادة</h2>
+            
+            <div class="contact-grid">
+                <div class="contact-item">
+                    <strong>ليدر فرح درويش</strong><br>
+                    <a href="tel:0797411709" style="color: white; text-decoration: none;">0797411709</a>
+                </div>
+                <div class="contact-item">
+                    <strong>ليدر ضياء درويش</strong><br>
+                    <a href="tel:+962796249707" style="color: white; text-decoration: none;">+962 7 9624 9707</a>
+                </div>
+                <div class="contact-item">
+                    <strong>ليدر أحمد درويش</strong><br>
+                    <a href="tel:+962775678064" style="color: white; text-decoration: none;">+962 7 7567 8064</a>
+                </div>
+            </div>
+
+            <div class="social-links">
+                <a href="https://chat.whatsapp.com/LE6txVd0R5i7Ru8msM6Z1a" class="social-btn whatsapp" target="_blank">
+                    <i class="fab fa-whatsapp"></i> انضم لعائلتنا على واتساب
+                </a>
+                <a href="https://www.instagram.com/khairha2025" class="social-btn instagram" target="_blank">
+                    <i class="fab fa-instagram"></i> تابع رحلتنا على إنستغرام
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 مبادرة خيرها التطوعية - جميع الحقوق محفوظة</p>
+        <p style="opacity: 0.5; font-size: 0.8rem; margin-top: 10px;">صمم بمزيج من التكنولوجيا والحب لدعم العمل الخيري</p>
+    </footer>
+
+    <!-- مكتبات البرمجة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+
+    <script>
+        // 1. إعداد الخلفية ثلاثية الأبعاد (Three.js)
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // إنشاء جزيئات طائرة (Stars/Particles)
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1500;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i=0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 10;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const material = new THREE.PointsMaterial({
+            size: 0.005,
+            color: '#4caf94',
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, material);
+        scene.add(particlesMesh);
+        camera.position.z = 3;
+
+        // تفاعل الماوس مع الخلفية
+        let mouseX = 0;
+        let mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            particlesMesh.rotation.y += 0.001;
+            particlesMesh.rotation.x += 0.001;
+
+            if (mouseX > 0) {
+                particlesMesh.rotation.y = mouseX * 0.0005;
+                particlesMesh.rotation.x = -mouseY * 0.0005;
+            }
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // تحديث الحجم عند تغيير نافذة المتصفح
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // 2. تفعيل تأثير الميلان (Tilt) على البطاقات
+        VanillaTilt.init(document.querySelectorAll("[data-tilt]"), {
+            max: 15,
+            speed: 400,
+            glare: true,
+            "max-glare": 0.2,
+        });
+    </script>
+</body>
+</html>
